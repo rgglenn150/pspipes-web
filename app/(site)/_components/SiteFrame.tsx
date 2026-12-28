@@ -1,32 +1,9 @@
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import Navbar from "./_components/Navbar";
-import Footer from "./_components/Footer";
+import "../globals.css";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-
-export const metadata: Metadata = {
-  metadataBase: new URL('https://www.pspipes.net'),
-  title: "Ruben Glenn Madredano | Senior Software Engineer",
-  description: "Senior Full Stack Engineer with 10+ years of experience. Creator of MotoClub Connect and BadgeHero. Expert in Node.js, Angular, Next.js, and Ionic.",
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    title: "Ruben Glenn Madredano | Senior Software Engineer",
-    description: "Senior Full Stack Engineer with 10+ years of experience. Creator of MotoClub Connect and BadgeHero.",
-    url: 'https://www.pspipes.net',
-    siteName: 'pspipes',
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Ruben Glenn Madredano | Senior Software Engineer",
-    description: "Senior Full Stack Engineer with 10+ years of experience. Creator of MotoClub Connect and BadgeHero.",
-  },
-};
 
 const jsonLd = [
   {
@@ -55,7 +32,8 @@ const jsonLd = [
   },
 ];
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/** The page around everything on the public site. Shared by its layout and the "not found" page. */
+export default function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="scroll-smooth">
       <head>

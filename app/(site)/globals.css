@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* The 3D print shop has its own styles (app/(shop)/shop.css). */
+@source not "../(shop)";
+@source not "../../shop";
+@source not "../../e2e";
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

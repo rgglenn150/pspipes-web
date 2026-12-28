@@ -1,0 +1,29 @@
+import * as actions from "./actions";
+import { keyed } from "./keyed";
+
+/** What the forms call. The first word is the kind of record the save changes. */
+export { suggestCustomersAction } from "./actions";
+export const saveSettingsAction = keyed("settings", actions.saveSettings);
+export const saveQuoteAction = keyed("quote", actions.saveQuote);
+export const setQuoteStatusAction = keyed("quote", actions.setQuoteStatus);
+export const undoQuoteDecisionAction = keyed("quote", actions.undoQuoteDecision);
+export const deleteQuoteAction = keyed("quote", actions.deleteQuote);
+export const addSpoolAction = keyed("spool", actions.addSpool);
+export const editSpoolAction = keyed("spool", actions.editSpool);
+export const correctSpoolAction = keyed("spool", actions.correctSpool);
+export const archiveSpoolAction = keyed("spool", actions.archiveSpool);
+export const restoreSpoolAction = keyed("spool", actions.restoreSpool);
+export const addSupplyAction = keyed("supply", actions.addSupply);
+export const editSupplyAction = keyed("supply", actions.editSupply);
+export const buySupplyAction = keyed("supply", actions.buySupply);
+export const recordUseAction = keyed("supply", actions.recordUse);
+export const correctSupplyAction = keyed("supply", actions.correctSupply);
+export const archiveSupplyAction = keyed("supply", actions.archiveSupply);
+export const restoreSupplyAction = keyed("supply", actions.restoreSupply);
+export const createOrderAction = keyed("quote", actions.createOrder);
+export const editOrderAction = keyed("order", actions.editOrder);
+export const setOrderStageAction = keyed("order", actions.setOrderStage);
+export const logPrintAction = keyed("print", actions.logPrint);
+export const cancelPrintAction = keyed("print", actions.cancelPrint);
+export const recordPaymentAction = keyed("payment", actions.recordPayment);
+export const cancelPaymentAction = keyed("payment", actions.cancelPayment);
