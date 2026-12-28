@@ -29,3 +29,12 @@ Built with [Next.js 16](https://nextjs.org), [React 19](https://react.dev), and 
 ---
 
 **pspipes** - [github.com/pspipes](https://github.com/pspipes)
+
+## 3D print shop
+
+`/3D-Print-Shop` is a small private tool with its own layout and styles. The public pages don't link to it.
+
+- Pages: `app/(shop)/`. Screens and rules: `shop/`. The public site is in `app/(site)/`; neither uses the other's code.
+- Records and sign-in are in `motoclub-connect-backend` (its `shop/README.md`). Only this site's server talks to it (`shop/api/backend.ts`), never the browser.
+- Settings, all optional: `SITE_PROXY_SECRET` (same value as in the backend, at least 32 characters) lets the backend count wrong passwords per visitor. `SHOP_API_URL` points to another backend, for tests.
+- Checks: `npm test`, and `npm run test:e2e` with what `playwright.config.ts` asks for.
