@@ -1,6 +1,8 @@
-import type { FilamentRowValue } from "@/shop/components/quotes/filament-rows";
+import type { FilamentRowValue, SpoolChoice } from "@/shop/components/quotes/filament-rows";
 import type { SupplyRow } from "@/shop/components/quotes/supply-rows";
+import type { ChosenFile } from "@/shop/components/sliced-file/sliced-file-picker";
 import { suggestPrint } from "@/shop/domain/prints";
+import { printed, spoolFor, titleFrom, totalOf } from "@/shop/domain/sliced-file";
 import { parseAmount, parseDuration, parseGrams, parseWhole, plainNumber, type Parsed, type SupplyUnit } from "@/shop/domain/units";
 
 type Quoted = Parameters<typeof suggestPrint>[0];
@@ -47,6 +49,20 @@ export function newPrintValues({ today, quote, pieces, spools }: { today: string
     filaments: quote ? quote.filaments.map((f, key) => ({ key, spoolId: known(f.spoolId), grams: "" })) : [{ key: 0, spoolId: only, grams: "" }],
   };
   return followPieces(start, quote, { filaments: false, time: false, supplies: false });
+}
+
+/** The whole file's grams and time. Pieces and supplies stay as they are. An order's print has no title to fill in. */
+export function fillPrint(values: PrintFormValues, from: ChosenFile, spools: readonly SpoolChoice[], previous: ChosenFile | null): PrintFormValues {
+  if (from.plates.length === 0) return previous?.file === from.file && previous.plates.length > 0 ? { ...values, filaments: values.filaments.map((row) => ({ ...row, grams: "" })), hours: "", minutes: "" } : values;
+  const { seconds, filaments } = totalOf(from.file.plates, from.plates);
+  const minutes = printed.minutes(seconds);
+  const untitled = values.title.trim() === "" || (previous !== null && values.title === titleFrom(previous.file.name));
+  return {
+    ...values,
+    title: untitled ? titleFrom(from.file.name) : values.title,
+    filaments: filaments.map((f, key) => ({ key, spoolId: spoolFor(f.material, spools, values.filaments[key]?.spoolId ?? ""), grams: plainNumber(printed.grams(f.weight), 2) })),
+    hours: String(Math.floor(minutes / 60)), minutes: String(minutes % 60),
+  };
 }
 
 export type PrintFormResult = {

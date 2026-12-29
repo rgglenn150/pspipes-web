@@ -12,10 +12,11 @@ import { Notice } from "@/shop/components/notice";
 import { FilamentRows, type SpoolChoice } from "@/shop/components/quotes/filament-rows";
 import { SupplyRows, type SupplyChoice } from "@/shop/components/quotes/supply-rows";
 import { Section } from "@/shop/components/section";
+import { MissingSpools, SlicedFilePicker, type ChosenFile } from "@/shop/components/sliced-file/sliced-file-picker";
 import { Button } from "@/shop/components/ui/button";
 import { formatAmount, formatGrams } from "@/shop/domain/units";
 import type { QuoteDetail } from "@/shop/api/types";
-import { followPieces, newPrintValues, readPrint, type PrintFormValues, type TypedOver } from "./print-form-values";
+import { fillPrint, followPieces, newPrintValues, readPrint, type PrintFormValues, type TypedOver } from "./print-form-values";
 
 type Props = {
   /** Null for a test print or gift. */
@@ -48,6 +49,15 @@ export function PrintForm({ order, spools, supplies, today, back }: Props) {
       const next = { ...all, ...changes };
       return "good" in changes || "failed" in changes ? followPieces(next, quote, nowTyped) : next;
     });
+    setServerErrors({});
+    setFailure(null);
+    setTooLow(null);
+  };
+  const [from, setFrom] = useState<ChosenFile | null>(null);
+  const fillIn = (next: ChosenFile) => {
+    setFrom(next);
+    setTyped((all) => ({ ...all, filaments: true, time: true }));
+    setValues((all) => fillPrint(all, next, spools, from));
     setServerErrors({});
     setFailure(null);
     setTooLow(null);
@@ -89,6 +99,9 @@ export function PrintForm({ order, spools, supplies, today, back }: Props) {
           <Field label="Printed on" type="date" max={today} value={values.printedOn} onValueChange={(printedOn) => change({ printedOn })} error={shown("printedOn")} />
         </div>
         {print.failed > 0 && <Field label="What went wrong? (optional)" placeholder="Came off the plate" value={values.wentWrong} onValueChange={(wentWrong) => change({ wentWrong })} error={shown("wentWrong")} />}
+        <SlicedFilePicker value={from} onChange={fillIn}>
+          {from && <MissingSpools from={from} spoolIds={values.filaments.map((f) => f.spoolId)} />}
+        </SlicedFilePicker>
         <div className="grid gap-2">
           <FilamentRows
             rows={values.filaments} spools={spools} gramsName="grams" errorFor={shown} onLeave={touch}
