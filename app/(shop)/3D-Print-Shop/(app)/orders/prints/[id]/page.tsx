@@ -33,6 +33,7 @@ export default async function PrintPage({ params }: PageProps<"/3D-Print-Shop/or
             <div><dt>Printed on</dt><dd>{formatCalendarDate(print.printedOn)}</dd></div>
             <div><dt>Pieces</dt><dd>{print.good} good, {print.failed} failed</dd></div>
             <div><dt>Print time</dt><dd>{formatDuration(print.printMinutes)}</dd></div>
+            {print.addedBy && <div><dt>Logged</dt><dd>Added by Claude</dd></div>}
             {print.wentWrong && <div><dt>What went wrong</dt><dd className="wrap-anywhere">{print.wentWrong}</dd></div>}
           </dl>
         </Section>

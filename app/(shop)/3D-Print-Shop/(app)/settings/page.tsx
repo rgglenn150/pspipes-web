@@ -5,13 +5,14 @@ import { SHOP } from "@/shop/address";
 import { Button } from "@/shop/components/ui/button";
 import { PageHeader } from "@/shop/components/page-header";
 import { Backup } from "@/shop/components/settings/backup";
+import { ClaudeKey } from "@/shop/components/settings/claude-key";
 import { RatesForm, ShopForm } from "@/shop/components/settings/settings-form";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ backup?: string | string[] }> }) {
   const { backup: download } = await searchParams;
-  const { settings, backup } = await load("settings", "/settings");
+  const { settings, backup, key } = await load("settings", "/settings");
   return (
     <>
       <PageHeader title="Settings" />
@@ -22,6 +23,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <RatesForm settings={settings} />
         </Fragment>
         {backup && <Backup backup={backup} settings={settings} downloadFailed={download === "failed"} />}
+        {key !== undefined && <ClaudeKey status={key} timeZone={settings.timeZone} />}
         <form action={`${SHOP}/sign-out`} method="post"><Button type="submit" variant="outline">Sign out on this device</Button></form>
       </div>
     </>

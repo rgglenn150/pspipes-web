@@ -6,7 +6,7 @@ import type { QuoteStatus } from "@/shop/domain/quote-status";
 
 export type Failure = {
   ok: false;
-  error: "invalid" | "not_found" | "locked" | "not_allowed" | "count_too_low" | "failed" | "signed_out" | "no_access" | "too_large" | "unavailable";
+  error: "invalid" | "not_found" | "locked" | "not_allowed" | "count_too_low" | "failed" | "signed_out" | "no_access" | "too_large" | "too_many" | "unavailable";
   message: string;
   fields?: Record<string, string>;
 };
@@ -32,7 +32,7 @@ export type SupplyMovement = {
 
 type QuoteFilament = { spoolId: number; gramsPerPiece: number; spoolLabel: string; spoolPrice: number; spoolNetWeight: number; cost: number };
 type QuoteSupply = { supplyId: number; amountPerPiece: number; name: string; unit: Unit; packPrice: number; packSize: number; cost: number };
-export type QuoteDetail = Rates & {
+export type QuoteDetail = Rates & Added & {
   id: number; customerId: number; title: string; notes: string | null; status: QuoteStatus; quantity: number; printMinutes: number; designMinutes: number; finishingMinutes: number; packagingPerPiece: number;
   currencySymbol: string; filamentCost: number; electricityCost: number; wearCost: number; failureCost: number; suppliesCost: number; packagingCost: number; productionCost: number; timeCost: number;
   totalCost: number; beforeRounding: number; minimumUsed: boolean; suggestedPrice: number; finalPrice: number; createdAt: Date; updatedAt: Date; sentAt: Date | null; decidedAt: Date | null;
@@ -40,8 +40,10 @@ export type QuoteDetail = Rates & {
 };
 export type QuoteSummary = Pick<QuoteDetail, "id" | "title" | "status" | "finalPrice" | "currencySymbol" | "createdAt"> & { customerName: string };
 
+/** Only on what Claude added with the owner's key. */
+type Added = { addedBy?: "chat" };
 type Cancelled = { cancelledAt: Date | null; cancelReason: string | null };
-export type Print = Cancelled & {
+export type Print = Cancelled & Added & {
   id: number; orderId: number | null; title: string; printedOn: string; good: number; failed: number; printMinutes: number; wentWrong: string | null; currencySymbol: string;
   filamentCost: number; electricityCost: number; wearCost: number; suppliesCost: number; totalCost: number; createdAt: Date;
 };
@@ -62,6 +64,7 @@ type QuoteFormData = Choices & { currentRates: CopiedRates; defaultPackaging: nu
 
 /** `on`: the server is set up for daily copies. `late`: the last one is more than 2 days old. */
 export type BackupStatus = { on: boolean; empty: boolean; lastAt: Date | null; late: boolean; failed: boolean };
+export type KeyStatus = { madeAt: Date; lastUsedAt: Date | null };
 type BackupTotals = {
   counts: Record<"quotes" | "orders" | "prints" | "payments" | "spools" | "supplies", number>;
   quotePrices: number; received: number; returned: number; cancelledPayments: number; printCosts: number; gramsLeft: Record<string, number>; suppliesLeft: Record<string, number>;
@@ -72,8 +75,8 @@ export type RestoreReport = { madeAt: string; totals: BackupTotals };
 /** What each page gets, in one request. */
 export type Pages = {
   me: { shopName: string };
-  /** Without `backup` when the backend is a version from before backups. */
-  settings: { settings: Settings; backup?: BackupStatus };
+  /** Without `backup` or `key` when the backend is a version from before them. */
+  settings: { settings: Settings; backup?: BackupStatus; key?: KeyStatus | null };
   quotes: { quotes: QuoteSummary[]; timeZone: string };
   newQuote: { form: QuoteFormData; ratesToCheck: string[] };
   quote: { quote: QuoteDetail; order: { id: number; stage: OrderStage; empty: boolean } | null; form: QuoteFormData | null; shopName: string; ratesToCheck: string[] };

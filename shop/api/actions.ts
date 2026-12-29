@@ -26,6 +26,15 @@ async function saveOne<T>(key: string, method: "POST" | "PUT" | "PATCH" | "DELET
 }
 type Id = { id: number };
 
+/** Not a normal save: the backend must not keep the answer. Asking twice only makes the first key useless. */
+async function changeKey<T>(method: "POST" | "DELETE"): Promise<Result<T>> {
+  const result = await ask<T>("/key", { token: await sessionToken(), method });
+  if (result.ok) revalidatePath(`${SHOP}/settings`);
+  return result;
+}
+export const makeKey = async () => changeKey<{ key: string }>("POST");
+export const endKey = async () => changeKey<null>("DELETE");
+
 export const saveSettings = async (key: string, input: SettingsInput) => save<null>(key, "PATCH", "/settings", input);
 
 export const saveQuote = async (key: string, { id, ...input }: QuoteInput) =>
