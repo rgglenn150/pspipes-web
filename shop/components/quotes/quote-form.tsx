@@ -9,18 +9,20 @@ import { Duration } from "@/shop/components/duration";
 import { Field } from "@/shop/components/field";
 import { Notice } from "@/shop/components/notice";
 import { Section } from "@/shop/components/section";
+import { MissingSpools, SlicedFilePicker, type ChosenFile } from "@/shop/components/sliced-file/sliced-file-picker";
 import { Button } from "@/shop/components/ui/button";
 import { Label } from "@/shop/components/ui/label";
 import { Textarea } from "@/shop/components/ui/textarea";
 import { looksUnusual, pickRates, priceQuote, type Breakdown, type CopiedRates } from "@/shop/domain/pricing";
+import { totalOf } from "@/shop/domain/sliced-file";
 import { findShortages, findSupplyShortages } from "@/shop/domain/stock";
-import { formatAmount, formatDuration, formatGrams, formatMoney } from "@/shop/domain/units";
+import { formatAmount, formatDuration, formatGrams, formatMoney, parseWhole } from "@/shop/domain/units";
 import type { QuoteDetail } from "@/shop/api/types";
 import { CustomerPicker } from "./customer-picker";
 import { FilamentRows, type SpoolChoice } from "./filament-rows";
 import { LeftAfterCosts, PriceBreakdown } from "./price-breakdown";
 import { QuoteActions } from "./quote-actions";
-import { newQuoteValues, readQuote, savedQuoteValues, type QuoteFormValues } from "./quote-form-values";
+import { fillQuote, newQuoteValues, readQuote, savedQuoteValues, type QuoteFormValues, type QuoteSource } from "./quote-form-values";
 import { SupplyRows, type SupplyChoice } from "./supply-rows";
 
 type Props = {
@@ -35,10 +37,11 @@ type Props = {
 /** Remounts the form after each save, so it always starts from what is stored. */
 export function QuoteEditor(props: Props) {
   const [justSaved, setJustSaved] = useState(false);
-  return <QuoteForm key={props.saved?.quote.updatedAt.getTime() ?? "new"} {...props} justSaved={justSaved} setJustSaved={setJustSaved} />;
+  const [from, setFrom] = useState<QuoteSource | null>(null);
+  return <QuoteForm key={props.saved?.quote.updatedAt.getTime() ?? "new"} {...props} justSaved={justSaved} setJustSaved={setJustSaved} from={from} setFrom={setFrom} />;
 }
 
-function QuoteForm({ spools, supplies: supplyChoices, currentRates, defaultPackaging, saved, justSaved, setJustSaved }: Props & { justSaved: boolean; setJustSaved: (value: boolean) => void }) {
+function QuoteForm({ spools, supplies: supplyChoices, currentRates, defaultPackaging, saved, justSaved, setJustSaved, from, setFrom }: Props & { justSaved: boolean; setJustSaved: (value: boolean) => void; from: QuoteSource | null; setFrom: (value: QuoteSource) => void }) {
   const router = useRouter();
   const notesId = useId();
   const quote = saved?.quote;
@@ -59,6 +62,16 @@ function QuoteForm({ spools, supplies: supplyChoices, currentRates, defaultPacka
     setFailure(null);
     setJustSaved(false);
   };
+  const fillIn = (next: QuoteSource) => {
+    setFrom(next);
+    setValues((all) => fillQuote(all, next, spools, from));
+    setServerErrors({});
+    setFailure(null);
+    setJustSaved(false);
+  };
+  /** The number of objects is only the first suggestion for the pieces: one object can hold several. */
+  const chooseFile = (chosen: ChosenFile) => fillIn({ ...chosen, pieces: String(Math.max(1, totalOf(chosen.file.plates, chosen.plates).objects)) });
+  const pieces = from && parseWhole(from.pieces);
   const unsaved = !saved || useCurrent || JSON.stringify(values) !== JSON.stringify(start);
 
   // What this quote is priced with: its own copied rates, or the shop's current ones.
@@ -130,7 +143,14 @@ function QuoteForm({ spools, supplies: supplyChoices, currentRates, defaultPacka
       {saved && quote && <QuoteActions id={quote.id} status={quote.status} message={saved.message} unsaved={unsaved} />}
       <form noValidate onSubmit={(event) => { event.preventDefault(); submit(); }} className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="grid min-w-0 gap-5">
-          <Section title="Print" description="Copy these from the slicer. They are for one piece.">
+          <Section title="Print" description="Copy these from the slicer, or choose the sliced file. They are for one piece.">
+            <SlicedFilePicker value={from} onChange={chooseFile}>
+              <Field
+                label="Pieces this file makes" inputMode="numeric" className="sm:max-w-xs" value={from?.pieces ?? ""} onValueChange={(typed) => from && fillIn({ ...from, pieces: typed })}
+                error={pieces?.ok === false ? pieces.message : pieces?.value === 0 ? "Enter at least 1" : undefined} hint="Not how many the customer wants. That is Quantity, below."
+              />
+              {from && <MissingSpools from={from} spoolIds={values.filaments.map((f) => f.spoolId)} />}
+            </SlicedFilePicker>
             <FilamentRows rows={values.filaments} spools={spools} gramsName="gramsPerPiece" errorFor={shown} onChange={(filaments) => set({ filaments })} onLeave={(name) => touch(name)()} />
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <Duration
