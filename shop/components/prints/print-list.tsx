@@ -17,7 +17,7 @@ export function PrintList({ prints, inOrder = false }: { prints: Row[]; inOrder?
             <span className={cn("min-w-0", print.cancelledAt && "text-muted-foreground line-through")}>
               {!inOrder && <span className="block truncate text-base font-medium">{print.title}</span>}
               <span className="block">{print.good} good{print.failed > 0 && `, ${print.failed} failed`}{print.grams !== undefined && ` · ${formatGrams(print.grams)}`}</span>
-              <span className="block text-muted-foreground">{formatCalendarDate(print.printedOn)}{!inOrder && print.orderId !== null && ` · ${orderNumber(print.orderId)}`}</span>
+              <span className="block text-muted-foreground">{formatCalendarDate(print.printedOn)}{!inOrder && print.orderId !== null && ` · ${orderNumber(print.orderId)}`}{print.addedBy && " · Added by Claude"}</span>
               {print.wentWrong && <span className="block wrap-anywhere text-muted-foreground">{print.wentWrong}</span>}
             </span>
             <span className="flex shrink-0 flex-wrap items-center justify-end gap-2">

@@ -33,6 +33,10 @@ export class Shop {
     return result.data;
   }
   read<K extends keyof Pages>(_page: K, path: string) { return this.ask<Pages[K]>(path); }
+  /** The way the tool on the owner's Mac asks. */
+  byKey(key: string, method: string, path: string, body?: object) {
+    return fetch(`${this.api}/api/3d-print-shop/by-key${path}`, { method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": randomUUID() }, body: body && JSON.stringify(body) });
+  }
   save<T = { id: number }>(method: string, path: string, body: object = {}) { return this.ask<T>(path, { method, body: JSON.stringify(body) }); }
 }
 

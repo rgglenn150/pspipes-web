@@ -6,6 +6,7 @@ import { QuoteEditor } from "@/shop/components/quotes/quote-form";
 import { QuoteView } from "@/shop/components/quotes/quote-view";
 import { RatesReminder } from "@/shop/components/quotes/rates-reminder";
 import { StatusBadge } from "@/shop/components/quotes/status-badge";
+import { Badge } from "@/shop/components/ui/badge";
 import { customerMessage } from "@/shop/domain/customer-message";
 import { quoteNumber } from "@/shop/domain/dates";
 
@@ -21,7 +22,7 @@ export default async function QuotePage({ params }: PageProps<"/3D-Print-Shop/qu
     <>
       <Link href="/quotes" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">← Quotes</Link>
       <PageHeader title={quote.title}>
-        <span className="flex items-center gap-3 text-sm text-muted-foreground">{quoteNumber(quote.id)} <StatusBadge status={quote.status} /></span>
+        <span className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">{quoteNumber(quote.id)} <StatusBadge status={quote.status} />{quote.addedBy && <Badge variant="outline">Added by Claude</Badge>}</span>
       </PageHeader>
       <RatesReminder count={ratesToCheck.length} />
       {form ? <QuoteEditor {...form} saved={{ quote, message }} /> : <QuoteView quote={quote} message={message} order={order} />}
