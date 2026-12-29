@@ -21,11 +21,11 @@ const SIGNED_OUT = "You're signed out, so nothing was saved. Open the shop in an
 /** Every time the backend sends ends in "At", for example createdAt. */
 const withDates = (key: string, value: unknown) => (typeof value === "string" && key.endsWith("At") ? new Date(value) : value);
 
-export async function ask<T>(path: string, { token, ...init }: { token: string | undefined; method?: string; body?: string; headers?: Record<string, string> }): Promise<Result<T>> {
+export async function ask<T>(path: string, { token, ...init }: { token: string | undefined; method?: string; body?: string | ArrayBuffer; headers?: Record<string, string> }): Promise<Result<T>> {
   if (!token) return { ok: false, error: "signed_out", message: SIGNED_OUT };
   try {
     const response = await fetch(`${BACKEND}/3d-print-shop${path}`, {
-      ...init, headers: { ...init.headers, "Content-Type": "application/json", Authorization: `Bearer ${token}` }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(TIME_LIMIT),
+      ...init, headers: { "Content-Type": "application/json", ...init.headers, Authorization: `Bearer ${token}` }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(TIME_LIMIT),
     });
     const result = JSON.parse(await response.text(), withDates) as Result<T>;
     // Anything that isn't the shop's own answer, such as an error page of the server in between

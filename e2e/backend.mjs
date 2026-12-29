@@ -19,6 +19,7 @@ const express = need("express"), jwt = need("jsonwebtoken"), bcrypt = need("bcry
 const { default: authRoutes } = await load("routes/auth.js");
 const { default: User } = await load("models/UserModel.js");
 const { createShop } = await load("shop/app.js");
+const { prepare } = await load("shop/records.js");
 
 const ACCOUNTS = {
   "owner@example.com": { _id: "aaaaaaaaaaaaaaaaaaaaaaaa", password: "owner-test-password" },
@@ -43,6 +44,7 @@ app.use(express.json());
 app.use((req, _res, next) => { req.session = {}; next(); });
 app.post("/test/new", async (_req, res) => {
   await close();
+  delete process.env.SHOP_BACKUP_KEY; // before the shop opens, so it never starts daily copies
   const name = `shop_e2e_${randomBytes(6).toString("hex")}`;
   current = { name, ...createShop(uri, { name }) };
   down = null; lost = false;
@@ -52,6 +54,16 @@ app.post("/test/new", async (_req, res) => {
 // down: requests starting with this get the error page of a server in between. lost: saves work, but their answer never arrives.
 app.post("/test/trouble", (req, res) => { down = req.body.down ?? null; lost = req.body.lost ?? false; res.json({}); });
 app.post("/test/remove-access", async (_req, res) => { await current.shop.access.remove(ACCOUNTS["owner@example.com"]._id); res.json({}); });
+// The daily copies of these days: { _id: "2027-01-05", madeAt: a time or null, problem: a text or null }
+app.post("/test/copies", async (req, res) => {
+  const rows = req.body.rows.map((row) => ({ ...row, madeAt: row.madeAt && new Date(row.madeAt) }));
+  await client.db(current.name).collection("backups").deleteMany({});
+  if (rows.length) await client.db(current.name).collection("backups").insertMany(rows);
+  // Only looked at for the settings page. The program started without a key, so nothing is ever sent to Cloudinary.
+  for (const name of ["SHOP_BACKUP_KEY", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]) if (req.body.on) process.env[name] = "x".repeat(32); else delete process.env[name];
+  res.json({});
+});
+app.post("/test/prepare", async (_req, res) => { await prepare(client.db(current.name)); res.json({}); });
 app.post("/test/clear", async (req, res) => { await client.db(current.name).collection(req.body.collection).deleteMany({}); res.json({}); });
 app.post("/test/close", async (_req, res) => { await close(); res.json({}); });
 

@@ -60,10 +60,20 @@ export type SupplyChoice = { id: number; name: string; unit: Unit; packPrice: nu
 type Choices = { spools: SpoolChoice[]; supplies: SupplyChoice[] };
 type QuoteFormData = Choices & { currentRates: CopiedRates; defaultPackaging: number };
 
+/** `on`: the server is set up for daily copies. `late`: the last one is more than 2 days old. */
+export type BackupStatus = { on: boolean; empty: boolean; lastAt: Date | null; late: boolean; failed: boolean };
+type BackupTotals = {
+  counts: Record<"quotes" | "orders" | "prints" | "payments" | "spools" | "supplies", number>;
+  quotePrices: number; received: number; returned: number; cancelledPayments: number; printCosts: number; gramsLeft: Record<string, number>; suppliesLeft: Record<string, number>;
+};
+export type BackupFile = { madeAt: Date; totals: BackupTotals; records: { settings: Settings[] } };
+export type RestoreReport = { madeAt: string; totals: BackupTotals };
+
 /** What each page gets, in one request. */
 export type Pages = {
   me: { shopName: string };
-  settings: { settings: Settings };
+  /** Without `backup` when the backend is a version from before backups. */
+  settings: { settings: Settings; backup?: BackupStatus };
   quotes: { quotes: QuoteSummary[]; timeZone: string };
   newQuote: { form: QuoteFormData; ratesToCheck: string[] };
   quote: { quote: QuoteDetail; order: { id: number; stage: OrderStage; empty: boolean } | null; form: QuoteFormData | null; shopName: string; ratesToCheck: string[] };

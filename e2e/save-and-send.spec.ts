@@ -131,7 +131,9 @@ test("saving names what is missing, and entries stay when saving fails", async (
   await shop.test("trouble");
 
   await page.route("**/quotes/new", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  const stopped = page.waitForEvent("requestfailed"); // the message of the try before is still on the page
   await page.getByRole("button", { name: "Save quote" }).click();
+  await stopped;
   await expect(page.getByText("can't be reached right now")).toBeVisible();
   await expect(page.getByLabel("Title")).toHaveValue("Brick stamp");
   await page.unroute("**/quotes/new");
