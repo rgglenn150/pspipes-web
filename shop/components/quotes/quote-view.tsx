@@ -1,4 +1,5 @@
 import { Section } from "@/shop/components/section";
+import { MaterialBadge } from "@/shop/components/filament/filament-visuals";
 import type { Breakdown } from "@/shop/domain/pricing";
 import { formatAmount, formatDuration, formatGrams, formatMoney } from "@/shop/domain/units";
 import type { QuoteDetail } from "@/shop/api/types";
@@ -17,7 +18,12 @@ export function QuoteView({ quote, message, order }: { quote: QuoteDetail; messa
     ["Customer", quote.customer.name],
     ...(quote.customer.contactLink ? [["Contact", <a key="link" href={quote.customer.contactLink} target="_blank" rel="noreferrer" className="underline underline-offset-2">{quote.customer.contactLink}</a>] as [string, React.ReactNode]] : []),
     ["Quantity", quote.quantity],
-    ...quote.filaments.map((f): [string, React.ReactNode] => ["Filament", `${f.spoolLabel}, ${formatGrams(f.gramsPerPiece)} per piece`]),
+    ...quote.filaments.map((f): [string, React.ReactNode] => ["Filament",
+      <span key={f.spoolId} className="flex flex-wrap items-center gap-2">
+        <MaterialBadge material={f.spoolLabel} />
+        {`${f.spoolLabel}, ${formatGrams(f.gramsPerPiece)} per piece`}
+      </span>
+    ]),
     ...quote.supplies.map((s): [string, React.ReactNode] => ["Supply", `${s.name}, ${formatAmount(s.amountPerPiece, s.unit)} per piece`]),
     ["Print time", `${formatDuration(quote.printMinutes)} per piece`],
     ["Design time", formatDuration(quote.designMinutes)],

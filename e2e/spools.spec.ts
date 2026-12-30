@@ -61,3 +61,19 @@ test("details can be edited, but the net weight stays above what is left", async
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(page.getByRole("heading", { name: "PLA Basic, Lime" })).toBeVisible();
 });
+
+test("picked spool color shows as a swatch in the list and details (issue 25)", async ({ page, shop }) => {
+  const id = await seedSpool(shop, { color: "Mint" });
+  await page.goto(SHOP + `/filament/${id}`);
+  // Without a picked hex the swatch guesses from the color name.
+  await expect(page.getByRole("link", { name: "← Filament" })).toBeVisible();
+  await page.getByLabel("Pick the spool color").fill("#16a34a");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await expect(page.getByText("Saved. Saved quotes keep their old price.")).toBeVisible();
+
+  await page.goto(SHOP + "/filament");
+  const card = page.getByRole("link", { name: /Mint/ });
+  await expect(card.locator("span[style*='rgb(22, 163, 74)']")).toBeVisible();
+  await card.click();
+  await expect(page.locator("header span[style*='rgb(22, 163, 74)']")).toBeVisible();
+});

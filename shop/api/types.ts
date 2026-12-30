@@ -19,7 +19,7 @@ export type Settings = Rates & {
   id: number; shopName: string; printerName: string; currencySymbol: string; timeZone: string; packagingPerPiece: number; lowStockLevel: number; ratesToCheck: string[];
 };
 
-export type Spool = { id: number; material: string; color: string; brand: string | null; price: number; netWeight: number; archivedAt: Date | null; createdAt: Date; gramsLeft: number; low: boolean };
+export type Spool = { id: number; material: string; color: string; colorHex: string | null; brand: string | null; price: number; netWeight: number; archivedAt: Date | null; createdAt: Date; gramsLeft: number; low: boolean };
 export type Movement = { id: number; spoolId: number; kind: "opening" | "print" | "correction"; change: number; reason: string | null; printId: number | null; createdAt: Date };
 export type Supply = {
   id: number; name: string; group: string | null; unit: Unit; packPrice: number; packSize: number; lowLevel: number | null; buyingLink: string | null;
@@ -92,7 +92,7 @@ export type Pages = {
 
 /** What the forms send. The backend checks everything again. */
 export type SettingsInput = Partial<Omit<Settings, "id" | "ratesToCheck" | "printerName" | "timeZone">>;
-export type SpoolDetailsInput = Pick<Spool, "material" | "color" | "brand" | "price" | "netWeight">;
+export type SpoolDetailsInput = Pick<Spool, "material" | "color" | "colorHex" | "brand" | "price" | "netWeight">;
 export type NewSpoolInput = SpoolDetailsInput & { gramsLeft?: number | null };
 export type CorrectionInput = { gramsLeft: number; reason: string };
 export type SupplyDetailsInput = Pick<Supply, "name" | "group" | "packPrice" | "packSize" | "lowLevel" | "buyingLink">;
