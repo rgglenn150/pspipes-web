@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { load } from "@/shop/api/backend";
 import { EmptyState } from "@/shop/components/empty-state";
 import { AddSpool } from "@/shop/components/filament/add-spool";
+import { TypeLegend } from "@/shop/components/filament/filament-visuals";
 import { SpoolList } from "@/shop/components/filament/spool-list";
 import { FilterLinks } from "@/shop/components/filter-links";
 import { PageHeader } from "@/shop/components/page-header";
@@ -33,6 +34,7 @@ export default async function FilamentPage({ searchParams }: PageProps<"/3D-Prin
         {!archived && spools.length > 0 && (
           <p className="text-sm text-muted-foreground">Logging a print deducts the filament it used. If a spool weighs less than shown here, open it and correct its weight.</p>
         )}
+        {spools.length > 0 && <TypeLegend />}
       </div>
     </>
   );

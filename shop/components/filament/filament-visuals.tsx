@@ -17,9 +17,11 @@ const FAMILIES: [RegExp, string, string][] = [
   [/^resin/i, "Resin", "#ec4899"],
 ];
 
+const OTHER = { label: "Other", color: "#94a3b8" };
+
 export function filamentType(material: string): { label: string; color: string } {
   const found = FAMILIES.find(([pattern]) => pattern.test(material.trim()));
-  return found ? { label: found[1], color: found[2] } : { label: "Other", color: "#94a3b8" };
+  return found ? { label: found[1], color: found[2] } : OTHER;
 }
 
 /** The common filament color names, for spools that have no picked hex yet. */
@@ -52,12 +54,31 @@ export function ColorSwatch({ hex, className }: { hex: string; className?: strin
   );
 }
 
+function TypeDot({ color }: { color: string }) {
+  return <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />;
+}
+
 export function MaterialBadge({ material }: { material: string }) {
   const type = filamentType(material);
   return (
     <Badge variant="outline" className="gap-1.5 border-foreground/15 px-1.5 py-0">
-      <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ backgroundColor: type.color }} />
+      <TypeDot color={type.color} />
       {type.label}
     </Badge>
+  );
+}
+
+/** What the dot colors in the type badges mean. */
+export function TypeLegend() {
+  const types = [...FAMILIES.map(([, label, color]) => ({ label, color })), OTHER];
+  return (
+    <section aria-label="Filament types" className="grid gap-2 border-t pt-4 text-sm text-muted-foreground">
+      <h2 className="font-medium text-foreground">Filament types</h2>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+        {types.map(({ label, color }) => (
+          <li key={label} className="flex items-center gap-1.5"><TypeDot color={color} />{label}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

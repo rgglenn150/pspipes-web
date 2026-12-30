@@ -77,3 +77,15 @@ test("picked spool color shows as a swatch in the list and details (issue 25)", 
   await card.click();
   await expect(page.locator("header").filter({ hasText: "Mint" }).locator("span[aria-hidden]").first()).toHaveCSS("background-color", "rgb(22, 163, 74)");
 });
+
+test("a legend under the spools explains the filament types", async ({ page, shop }) => {
+  await page.goto(SHOP + "/filament");
+  await expect(page.getByText("Add your first spool")).toBeVisible();
+  const legend = page.getByRole("region", { name: "Filament types" });
+  await expect(legend).toBeHidden();
+
+  await seedSpool(shop, { material: "PETG" });
+  await page.reload();
+  await expect(legend.getByRole("listitem")).toHaveText(["PLA", "PETG", "ABS", "ASA", "TPU", "PC", "PA", "PVA", "HIPS", "PEEK", "PET", "Resin", "Other"]);
+  await expectNothingCutOff(page);
+});
