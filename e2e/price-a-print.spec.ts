@@ -4,7 +4,7 @@ test("US3 AC1, AC2 and US1 AC1: add the first spool from a new quote, then price
   await page.goto(SHOP + "/quotes/new");
   await expect(page.getByText("A quote needs a spool")).toBeVisible();
   await page.getByLabel("Material").fill("PLA Basic");
-  await page.getByLabel("Color").fill("Green");
+  await page.getByLabel("Color", { exact: true }).fill("Green");
   await page.getByLabel("Price paid").fill("800");
   await page.getByLabel("Grams left").fill("180");
   await page.getByRole("button", { name: "Add spool" }).click();

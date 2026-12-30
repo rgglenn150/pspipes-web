@@ -38,7 +38,7 @@ test("US4 AC3, AC4 and US3 AC5: an old quote keeps its rates and its archived sp
   await enterStamp(page);
   await saveQuote(page);
   await saveSettings(shop, { electricityPerKwh: 5_000, markupBp: 20_000 });
-  await editSpool(shop, id, { material: "PLA Basic", color: "Green", brand: null, price: 160_000, netWeight: 100_000 });
+  await editSpool(shop, id, { material: "PLA Basic", color: "Green", colorHex: null, brand: null, price: 160_000, netWeight: 100_000 });
   await archiveSpool(shop, id);
 
   await page.reload();
