@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { load, numberFrom } from "@/shop/api/backend";
 import { Link } from "@/shop/components/link";
 import { ArchiveSpool, CorrectWeight } from "@/shop/components/filament/spool-detail";
+import { ColorSwatch, MaterialBadge, swatchHex } from "@/shop/components/filament/filament-visuals";
 import { SpoolForm } from "@/shop/components/filament/spool-form";
 import { GramsBar } from "@/shop/components/filament/spool-list";
 import { PageHeader } from "@/shop/components/page-header";
@@ -22,6 +23,8 @@ export default async function SpoolPage({ params }: PageProps<"/3D-Print-Shop/fi
     <>
       <Link href="/filament" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">← Filament</Link>
       <PageHeader title={`${spool.material}, ${spool.color}`}>
+        <ColorSwatch hex={swatchHex(spool)} className="size-5" />
+        <MaterialBadge material={spool.material} />
         {archived ? <Badge variant="secondary">Archived</Badge> : low && <Badge>Low</Badge>}
       </PageHeader>
       <div className="grid max-w-3xl gap-5">

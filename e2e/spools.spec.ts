@@ -5,7 +5,7 @@ test("US3 AC3, AC4, AC6: opening weight, correction, history and low mark", asyn
   await expect(page.getByText("Add your first spool")).toBeVisible();
   await page.getByRole("button", { name: "Add a spool" }).click();
   await page.getByLabel("Material").fill("PLA+");
-  await page.getByLabel("Color").fill("Blue");
+  await page.getByLabel("Color", { exact: true }).fill("Blue");
   await page.getByLabel("Price paid").fill("750.50");
   await page.getByLabel("Grams left").fill("640");
   await page.getByRole("button", { name: "Add spool" }).click();
@@ -57,7 +57,23 @@ test("details can be edited, but the net weight stays above what is left", async
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(page.getByText("Can't be less than the 1,000 g still on the spool")).toBeVisible();
   await page.getByLabel("Net weight").fill("1000");
-  await page.getByLabel("Color").fill("Lime");
+  await page.getByLabel("Color", { exact: true }).fill("Lime");
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(page.getByRole("heading", { name: "PLA Basic, Lime" })).toBeVisible();
+});
+
+test("picked spool color shows as a swatch in the list and details (issue 25)", async ({ page, shop }) => {
+  const id = await seedSpool(shop, { color: "Mint" });
+  await page.goto(SHOP + `/filament/${id}`);
+  // Without a picked hex the swatch guesses from the color name.
+  await expect(page.getByRole("link", { name: "← Filament" })).toBeVisible();
+  await page.getByLabel("Spool color (optional)").fill("#16a34a");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await expect(page.getByText("Saved. Saved quotes keep their old price.")).toBeVisible();
+
+  await page.goto(SHOP + "/filament");
+  const card = page.getByRole("link", { name: /Mint/ });
+  await expect(card.locator("span[aria-hidden]").first()).toHaveCSS("background-color", "rgb(22, 163, 74)");
+  await card.click();
+  await expect(page.locator("header").filter({ hasText: "Mint" }).locator("span[aria-hidden]").first()).toHaveCSS("background-color", "rgb(22, 163, 74)");
 });
