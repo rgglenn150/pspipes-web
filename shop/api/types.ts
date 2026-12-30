@@ -1,3 +1,4 @@
+import type { DetailChange, HistoryAction, HistoryArea, StockLine } from "@/shop/domain/history";
 import type { Balance, OrderStage } from "@/shop/domain/orders";
 import type { CopiedRates, Rates } from "@/shop/domain/pricing";
 import type { QuoteStatus } from "@/shop/domain/quote-status";
@@ -72,6 +73,12 @@ type BackupTotals = {
 export type BackupFile = { madeAt: Date; totals: BackupTotals; records: { settings: Settings[] } };
 export type RestoreReport = { madeAt: string; totals: BackupTotals };
 
+/** Something that happened. `open` is the record to show, when it still exists. `day` is a print's or payment's own date. */
+export type HistoryEntry = {
+  id: number; createdAt: Date; action: HistoryAction; areas: HistoryArea[]; open: { kind: "quotes" | "orders" | "prints" | "spools" | "supplies"; id: number } | null;
+  name: string | null; amount: string | null; day: string | null; reason: string | null; lines: StockLine[]; changes: DetailChange[]; earlier: boolean; addedBy: "chat" | null;
+};
+
 /** What each page gets, in one request. */
 export type Pages = {
   me: { shopName: string };
@@ -88,6 +95,7 @@ export type Pages = {
   order: Choices & { order: OrderDetail; today: string };
   prints: Choices & { prints: (Print & { grams: number })[]; today: string };
   print: { print: PrintDetail };
+  history: { entries: HistoryEntry[]; older: number | null; timeZone: string };
 };
 
 /** What the forms send. The backend checks everything again. */

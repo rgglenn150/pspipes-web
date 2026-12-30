@@ -1,7 +1,7 @@
 import { enterStamp, expect, expectNothingCutOff, saveQuote, seedOrder, seedSpool, seedSupply, SHOP, test } from "./setup";
 
 test("every page explains itself when empty", async ({ page }) => {
-  const pages: [string, string][] = [["/quotes", "Make your first quote"], ["/quotes/new", "Add a spool first"], ["/filament", "Add your first spool"], ["/filament?view=archived", "No archived spools"], ["/supplies", "Add your first supply"], ["/supplies?view=archived", "No archived supplies"], ["/supplies/99", "Nothing here"], ["/orders", "No orders yet"], ["/orders/prints", "No prints logged yet"], ["/orders/prints?show=failed", "No failed prints"], ["/orders/prints?log=1", "You need a spool in use first"], ["/orders/99", "Nothing here"], ["/orders/prints/99", "Nothing here"], ["/settings", "Shop name"], ["/quotes/99", "Nothing here"], ["/filament/x", "Nothing here"]];
+  const pages: [string, string][] = [["/quotes", "Make your first quote"], ["/quotes/new", "Add a spool first"], ["/filament", "Add your first spool"], ["/filament?view=archived", "No archived spools"], ["/supplies", "Add your first supply"], ["/supplies?view=archived", "No archived supplies"], ["/supplies/99", "Nothing here"], ["/orders", "No orders yet"], ["/orders/prints", "No prints logged yet"], ["/orders/prints?show=failed", "No failed prints"], ["/orders/prints?log=1", "You need a spool in use first"], ["/orders/99", "Nothing here"], ["/orders/prints/99", "Nothing here"], ["/history", "Nothing has happened yet"], ["/history?area=payments", "Nothing here yet"], ["/settings", "Shop name"], ["/quotes/99", "Nothing here"], ["/filament/x", "Nothing here"]];
   for (const [address, text] of pages) {
     await page.goto(SHOP + address);
     await expect(page.getByText(text)).toBeVisible();
@@ -31,11 +31,11 @@ test("long names and large amounts are not cut off", async ({ page, shop }) => {
 test("a slow page shows that it is loading", async ({ page }) => {
   await page.goto(SHOP + "/quotes");
   await page.waitForLoadState("networkidle");
-  for (const [name, title] of [["Orders", "No orders yet"], ["Filament", "Add your first spool"], ["Supplies", "Add your first supply"], ["Settings", "Shop name"], ["Quotes", "Make your first quote"]] as const) {
+  for (const [name, title] of [["Orders", "No orders yet"], ["Filament", "Add your first spool"], ["Supplies", "Add your first supply"], ["History", "Nothing has happened yet"], ["Settings", "Shop name"], ["Quotes", "Make your first quote"]] as const) {
     let release = () => {};
     const held = new Promise<void>((resolve) => { release = resolve; });
     await page.route(/_rsc=/, async (route) => { await held; await route.continue(); });
-    await page.getByRole("link", { name, exact: true }).filter({ visible: true }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).filter({ visible: true }).click();
     await expect(page.getByText("Loading…")).toBeAttached();
     await expectNothingCutOff(page);
     release();
@@ -45,7 +45,7 @@ test("a slow page shows that it is loading", async ({ page }) => {
 });
 
 test("a page that fails says so and can be tried again", async ({ page, shop }) => {
-  for (const [address, path, back] of [["/quotes", "/quotes", "Make your first quote"], ["/filament", "/filament", "Add your first spool"], ["/quotes/new", "/quotes/form", "Add a spool first"], ["/supplies", "/supplies", "Add your first supply"], ["/orders", "/orders", "No orders yet"], ["/orders/prints", "/prints", "No prints logged yet"], ["/settings", "/settings", "Shop name"]] as const) {
+  for (const [address, path, back] of [["/quotes", "/quotes", "Make your first quote"], ["/filament", "/filament", "Add your first spool"], ["/quotes/new", "/quotes/form", "Add a spool first"], ["/supplies", "/supplies", "Add your first supply"], ["/orders", "/orders", "No orders yet"], ["/orders/prints", "/prints", "No prints logged yet"], ["/history", "/history", "Nothing has happened yet"], ["/settings", "/settings", "Shop name"]] as const) {
     await shop.test("trouble", { down: path });
     await page.goto(SHOP + address);
     await expect(page.getByText("This page couldn't be opened")).toBeVisible();
@@ -98,7 +98,7 @@ test("orders and prints with long names are not cut off", async ({ page, shop })
   await expectNothingCutOff(page);
   await page.getByRole("button", { name: "Correct the count and log it" }).click();
   await expect(page.getByText("100 of 10")).toBeVisible();
-  for (const address of [`/orders/${s.order}`, "/orders", "/orders/prints", "/orders/prints/1", `/supplies/${s.ring}`, `/filament/${s.spool}`]) {
+  for (const address of [`/orders/${s.order}`, "/orders", "/orders/prints", "/orders/prints/1", "/history", `/supplies/${s.ring}`, `/filament/${s.spool}`]) {
     await page.goto(SHOP + address);
     await expect(page.getByRole("heading").first()).toBeVisible();
     await expectNothingCutOff(page);
