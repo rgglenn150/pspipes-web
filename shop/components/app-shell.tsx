@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { ClipboardList, FileText, Package, Settings, Spool } from "lucide-react";
+import { ClipboardList, FileText, History, Package, Settings, Spool } from "lucide-react";
 import { Link } from "@/shop/components/link";
 import { usePathname } from "next/navigation";
 import { SHOP } from "@/shop/address";
@@ -11,6 +11,7 @@ const PAGES = [
   { href: "/orders", label: "Orders", icon: ClipboardList },
   { href: "/filament", label: "Filament", icon: Spool },
   { href: "/supplies", label: "Supplies", icon: Package },
+  { href: "/history", label: "History", icon: History },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -45,7 +46,7 @@ export function AppShell({ shopName, children }: { shopName: string; children: R
         <main className="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12">{children}</main>
       </div>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {PAGES.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href);
           return (
